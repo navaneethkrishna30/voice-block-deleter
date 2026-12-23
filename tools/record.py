@@ -19,7 +19,7 @@ SENTENCES = ["where are you guys", "come here bro", "okay let's go", "I'm going 
              "there is an enderman", "we need more iron ore", "look at this andesite", "dig through the tuff",
              "I found some diorite here"]
 
-data = json.loads((ROOT / "src/main/resources/say-it-gone-default.json").read_text())
+data = json.loads((ROOT / "src/main/resources/voice-block-deleter-default.json").read_text())
 names = [(w.get("say") or w["soundsLike"])[0] for w in data["words"]]
 todo = FIRST + [n for n in names if n not in FIRST]
 mic = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True).stdout.strip()

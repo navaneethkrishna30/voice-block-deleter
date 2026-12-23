@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- New name: Voice Block Deleter, which used to be Say It Gone. It also has a logo now.
+- Commands are now `/blockdeleter` (server) and `/blockvoice` (your own microphone).
+- Everyone has to update, and the old mod has to be removed.
+- To keep your settings, rename `config/say-it-gone.json` and `config/say-it-gone-session.json` on the server to `voice-block-deleter.json` and `voice-block-deleter-session.json`. Players can rename the `say-it-gone` folder to `voice-block-deleter` to skip the model download.
+
 ## 1.1.1
 
 - Chat shows every recognized word: `Player said "enderman", deleting the block end stone`, also when none are nearby.

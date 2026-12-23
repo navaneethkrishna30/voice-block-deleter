@@ -10,7 +10,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROPS = dict(l.split("=", 1) for l in (ROOT / "gradle.properties").read_text().split() if "=" in l)
 MC, API, VERSION = PROPS["minecraft_version"], PROPS["fabric_version"], PROPS["mod_version"]
-JAR = ROOT / f"build/libs/say-it-gone-{VERSION}.jar"
+JAR = ROOT / f"build/libs/voice-block-deleter-{VERSION}.jar"
 
 
 def modrinth_file(project, version):
@@ -34,12 +34,14 @@ def servers_dat(name, address):
     return b"\x0a" + nbt_string("") + servers + b"\x00"
 
 
-index = {"formatVersion": 1, "game": "minecraft", "versionId": VERSION, "name": "Say It Gone",
-         "summary": "Say a block's name and it's gone.", "files": [modrinth_file("fabric-api", API)],
+index = {"formatVersion": 1, "game": "minecraft", "versionId": VERSION, "name": "Voice Block Deleter",
+         "summary": "Say a block's name out loud and it disappears around everyone.", "files": [modrinth_file("fabric-api", API)],
          "dependencies": {"minecraft": MC, "fabric-loader": PROPS["loader_version"]}}
-out = ROOT / f"Say It Gone {VERSION}.mrpack"
+out = ROOT / "releases" / f"Voice Block Deleter {VERSION}.mrpack"
+out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("modrinth.index.json", json.dumps(index, indent=2))
     z.write(JAR, f"overrides/mods/{JAR.name}")
-    z.writestr("overrides/servers.dat", servers_dat("Say It Gone", sys.argv[1]))
+    z.write(ROOT / "src/main/resources/assets/voice-block-deleter/icon.png", "overrides/icon.png")
+    z.writestr("overrides/servers.dat", servers_dat("Voice Block Deleter", sys.argv[1]))
 print(out, out.stat().st_size // 1024, "KB")

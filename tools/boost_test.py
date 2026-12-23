@@ -1,6 +1,6 @@
 """boost_test.py SCORE THREADS: score the recordings from record.py with block names boosted by SCORE (0 = as shipped).
 
-Run it with ~/.cache/say-it-gone-test/venv/bin/python.
+Run it with ~/.cache/voice-block-deleter-test/venv/bin/python.
 """
 import glob
 import importlib.util
@@ -19,7 +19,7 @@ T = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(T)
 m = glob.glob(str(T.CACHE / "sherpa-onnx-nemo-parakeet*"))[0] + "/"
 here = T.ROOT / "voice"
-words = json.loads((T.ROOT / "src/main/resources/say-it-gone-default.json").read_text())["words"]
+words = json.loads((T.ROOT / "src/main/resources/voice-block-deleter-default.json").read_text())["words"]
 kw = dict(encoder=m + "encoder.int8.onnx", decoder=m + "decoder.int8.onnx", joiner=m + "joiner.int8.onnx",
           tokens=m + "tokens.txt", num_threads=threads, model_type="nemo_transducer")
 if score > 0:

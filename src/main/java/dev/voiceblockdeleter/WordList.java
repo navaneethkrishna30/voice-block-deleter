@@ -1,4 +1,4 @@
-package dev.sayitgone;
+package dev.voiceblockdeleter;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -19,14 +19,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** The server's word list, read from config/say-it-gone.json. */
+/** The server's word list, read from config/voice-block-deleter.json. */
 public final class WordList {
     /** Deleting these would make the game impossible to finish. */
     private static final Set<Block> PROTECTED = Set.of(Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.END_GATEWAY,
             Blocks.NETHER_PORTAL, Blocks.SPAWNER, Blocks.TRIAL_SPAWNER, Blocks.VAULT, Blocks.DRAGON_EGG, Blocks.BARRIER,
             Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR);
 
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("say-it-gone.json");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("voice-block-deleter.json");
     private static final Gson GSON = new GsonBuilder().create();
 
     /**
@@ -83,7 +83,7 @@ public final class WordList {
 
     public static WordList load() throws IOException {
         if (Files.notExists(FILE)) {
-            try (InputStream in = WordList.class.getResourceAsStream("/say-it-gone-default.json")) {
+            try (InputStream in = WordList.class.getResourceAsStream("/voice-block-deleter-default.json")) {
                 if (in == null) throw new IOException("Default word list is missing from the mod");
                 Files.createDirectories(FILE.getParent());
                 Files.copy(in, FILE);
@@ -114,7 +114,7 @@ public final class WordList {
             for (Block b : BuiltInRegistries.BLOCK) {
                 if (regex.matcher(BuiltInRegistries.BLOCK.getKey(b).getPath()).matches()) out.add(b);
             }
-            if (out.size() == before) SayItGone.LOG.warn("Word list: \"{}\" adds no new blocks", p);
+            if (out.size() == before) VoiceBlockDeleter.LOG.warn("Word list: \"{}\" adds no new blocks", p);
         }
         out.removeAll(PROTECTED);
         return out;

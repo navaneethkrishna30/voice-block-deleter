@@ -1,4 +1,4 @@
-package dev.sayitgone;
+package dev.voiceblockdeleter;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 /** The deletion area and the running game's stats. Kept in a file, so a server restart does not lose them. */
 public final class Session {
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("say-it-gone-session.json");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("voice-block-deleter-session.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public enum State { RUNNING, PAUSED, STOPPED }
@@ -64,7 +64,7 @@ public final class Session {
                 if (s != null && s.state != null && s.area != null && s.players != null) return s;
             }
         } catch (IOException | JsonParseException e) {
-            SayItGone.LOG.warn("Could not read {}, starting fresh", FILE, e);
+            VoiceBlockDeleter.LOG.warn("Could not read {}, starting fresh", FILE, e);
         }
         return new Session();
     }
@@ -74,7 +74,7 @@ public final class Session {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(this));
         } catch (IOException e) {
-            SayItGone.LOG.warn("Could not save {}", FILE, e);
+            VoiceBlockDeleter.LOG.warn("Could not save {}", FILE, e);
         }
     }
 }

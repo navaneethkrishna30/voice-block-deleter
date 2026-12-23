@@ -1,4 +1,4 @@
-package dev.sayitgone.client;
+package dev.voiceblockdeleter.client;
 
 import com.k2fsa.sherpa.onnx.OfflineModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineRecognizer;

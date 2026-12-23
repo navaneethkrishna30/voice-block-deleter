@@ -3,13 +3,13 @@ plugins {
 }
 
 version = project.mod_version
-group = 'dev.sayitgone'
-base { archivesName = 'say-it-gone' }
+group = 'dev.voiceblockdeleter'
+base { archivesName = 'voice-block-deleter' }
 
 loom {
     splitEnvironmentSourceSets()
     mods {
-        "say-it-gone" {
+        "voice-block-deleter" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }

@@ -1,4 +1,4 @@
-package dev.sayitgone.client;
+package dev.voiceblockdeleter.client;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;

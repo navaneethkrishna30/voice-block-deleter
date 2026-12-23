@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 
-CACHE = pathlib.Path.home() / ".cache/say-it-gone-test"
+CACHE = pathlib.Path.home() / ".cache/voice-block-deleter-test"
 VENV = CACHE / "venv/bin/python"
 if pathlib.Path(sys.prefix) != CACHE / "venv":
     os.execv(VENV, [str(VENV), *sys.argv])
@@ -40,7 +40,7 @@ class Matcher:
     """Same rules as WordMatcher.java, plus "alone" words that must be the whole phrase."""
 
     def __init__(self):
-        words = json.loads((ROOT / "src/main/resources/say-it-gone-default.json").read_text())["words"]
+        words = json.loads((ROOT / "src/main/resources/voice-block-deleter-default.json").read_text())["words"]
         self.group, self.alone, triggers, patterns = {}, {}, {}, []
         for w in words:
             name = (w.get("say") or w["soundsLike"])[0]

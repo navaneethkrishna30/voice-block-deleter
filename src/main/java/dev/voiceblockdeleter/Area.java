@@ -1,4 +1,4 @@
-package dev.sayitgone;
+package dev.voiceblockdeleter;
 
 import java.util.ArrayList;
 import java.util.Comparator;

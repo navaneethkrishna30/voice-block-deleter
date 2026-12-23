@@ -1,4 +1,4 @@
-package dev.sayitgone;
+package dev.voiceblockdeleter;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -25,9 +25,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-public class SayItGone implements ModInitializer {
-    public static final String ID = "say-it-gone";
-    public static final Logger LOG = LoggerFactory.getLogger("Say It Gone");
+public class VoiceBlockDeleter implements ModInitializer {
+    public static final String ID = "voice-block-deleter";
+    public static final Logger LOG = LoggerFactory.getLogger("Voice Block Deleter");
     private static final long REPEAT_MILLIS = 1500;
 
     private final BlockRemover remover = new BlockRemover();
@@ -57,14 +57,14 @@ public class SayItGone implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (!sendWords(handler.getPlayer())) {
                 handler.getPlayer().sendSystemMessage(Component.literal(
-                        "Your voice won't count: you need the newest Say It Gone modpack.").withStyle(ChatFormatting.RED));
+                        "Your voice won't count: you need the newest Voice Block Deleter modpack.").withStyle(ChatFormatting.RED));
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Said.TYPE, (payload, context) ->
                 said(context.server(), context.player().getName().getString(), payload.word(), payload.trigger()));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
-                Commands.literal("blockgone")
+                Commands.literal("blockdeleter")
                         .then(Commands.literal("stats")
                                 .executes(c -> stats(c.getSource()))
                                 .then(Commands.argument("player", StringArgumentType.word())
@@ -114,7 +114,7 @@ public class SayItGone implements ModInitializer {
 
     private int say(CommandSourceStack source, String text) {
         if (session.state != Session.State.RUNNING) {
-            source.sendFailure(Component.literal("Say It Gone is " + session.state.name().toLowerCase() + "."));
+            source.sendFailure(Component.literal("Voice Block Deleter is " + session.state.name().toLowerCase() + "."));
             return 0;
         }
         var hits = new WordMatcher(words.names, words.soundsLike, words.alone).find(text);
@@ -131,7 +131,7 @@ public class SayItGone implements ModInitializer {
 
     private int stop(CommandSourceStack source) {
         if (session.state == Session.State.STOPPED) {
-            source.sendFailure(Component.literal("It is already stopped. /blockgone start begins a new game."));
+            source.sendFailure(Component.literal("It is already stopped. /blockdeleter start begins a new game."));
             return 0;
         }
         remover.clear();
@@ -145,14 +145,14 @@ public class SayItGone implements ModInitializer {
             source.sendFailure(Component.literal("It is not running."));
             return 0;
         }
-        setState(source, Session.State.PAUSED, "Paused. /blockgone resume carries on.");
+        setState(source, Session.State.PAUSED, "Paused. /blockdeleter resume carries on.");
         return 1;
     }
 
     private int resume(CommandSourceStack source) {
         if (session.state != Session.State.PAUSED) {
             source.sendFailure(Component.literal(session.state == Session.State.RUNNING
-                    ? "It is already running." : "The game was stopped. /blockgone start begins a new one."));
+                    ? "It is already running." : "The game was stopped. /blockdeleter start begins a new one."));
             return 0;
         }
         setState(source, Session.State.RUNNING, "Back on. Watch your words!");
@@ -197,7 +197,7 @@ public class SayItGone implements ModInitializer {
     }
 
     private MutableComponent ranking() {
-        MutableComponent out = Component.literal("Say It Gone, this game").withStyle(ChatFormatting.GOLD);
+        MutableComponent out = Component.literal("Voice Block Deleter, this game").withStyle(ChatFormatting.GOLD);
         if (session.players.isEmpty()) {
             return out.append(Component.literal("\n  Nothing deleted yet.").withStyle(ChatFormatting.GRAY));
         }

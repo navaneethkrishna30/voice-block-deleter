@@ -1,7 +1,7 @@
 import com.google.gson.*;
-import dev.sayitgone.WordMatcher;
-import dev.sayitgone.client.SpeechSegmenter;
-import dev.sayitgone.client.Transcriber;
+import dev.voiceblockdeleter.WordMatcher;
+import dev.voiceblockdeleter.client.SpeechSegmenter;
+import dev.voiceblockdeleter.client.Transcriber;
 
 import java.nio.*;
 import java.nio.file.*;

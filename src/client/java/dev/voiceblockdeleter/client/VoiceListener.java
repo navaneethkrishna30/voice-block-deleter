@@ -1,6 +1,6 @@
-package dev.sayitgone.client;
+package dev.voiceblockdeleter.client;
 
-import dev.sayitgone.SayItGone;
+import dev.voiceblockdeleter.VoiceBlockDeleter;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.ALC11;
@@ -39,8 +39,8 @@ public final class VoiceListener {
     }
 
     public void start() {
-        daemon("Say It Gone speech", this::runSpeech);
-        daemon("Say It Gone microphone", this::runMicrophone);
+        daemon("Voice Block Deleter speech", this::runSpeech);
+        daemon("Voice Block Deleter microphone", this::runMicrophone);
     }
 
     private static void daemon(String name, Runnable body) {
@@ -112,18 +112,18 @@ public final class VoiceListener {
         }
         status = "listening";
         ready = true;
-        SayItGone.LOG.info("Speech model ready");
+        VoiceBlockDeleter.LOG.info("Speech model ready");
         while (true) {
             try {
                 float[] phrase = phrases.take();
                 long start = System.nanoTime();
                 String text = transcriber.transcribe(SpeechSegmenter.normalize(phrase));
-                SayItGone.LOG.debug("{} ms: {}", (System.nanoTime() - start) / 1_000_000, text);
+                VoiceBlockDeleter.LOG.debug("{} ms: {}", (System.nanoTime() - start) / 1_000_000, text);
                 if (!text.isBlank()) onText.accept(text);
             } catch (InterruptedException e) {
                 return;
             } catch (RuntimeException e) {
-                SayItGone.LOG.error("Speech recognition failed for one phrase", e);
+                VoiceBlockDeleter.LOG.error("Speech recognition failed for one phrase", e);
             }
         }
     }
@@ -140,14 +140,14 @@ public final class VoiceListener {
                 long device = ALC11.alcCaptureOpenDevice(name, SpeechSegmenter.SAMPLE_RATE, AL10.AL_FORMAT_MONO16,
                         SpeechSegmenter.SAMPLE_RATE);
                 if (device == 0) {
-                    if (!reported) fail("No microphone found. Plug one in, or pick one with /sayitgone mic.", null);
+                    if (!reported) fail("No microphone found. Plug one in, or pick one with /blockvoice mic.", null);
                     reported = true;
                     Thread.sleep(3000);
                     continue;
                 }
                 reported = false;
                 status = "listening";
-                SayItGone.LOG.info("Microphone open: {}", name == null ? "system default" : name);
+                VoiceBlockDeleter.LOG.info("Microphone open: {}", name == null ? "system default" : name);
                 try {
                     micOpen = true;
                     capture(device, name);
@@ -161,7 +161,7 @@ public final class VoiceListener {
             } catch (InterruptedException e) {
                 return;
             } catch (RuntimeException e) {
-                SayItGone.LOG.error("Microphone problem, trying again", e);
+                VoiceBlockDeleter.LOG.error("Microphone problem, trying again", e);
                 try {
                     Thread.sleep(3000);
                 } catch (InterruptedException stop) {
@@ -199,7 +199,7 @@ public final class VoiceListener {
 
     private void fail(String message, Throwable cause) {
         status = message;
-        SayItGone.LOG.error(message, cause);
+        VoiceBlockDeleter.LOG.error(message, cause);
         onProblem.accept(message);
     }
 }

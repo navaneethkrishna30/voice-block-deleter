@@ -1,9 +1,9 @@
-package dev.sayitgone.client;
+package dev.voiceblockdeleter.client;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import dev.sayitgone.Payloads;
-import dev.sayitgone.SayItGone;
-import dev.sayitgone.WordMatcher;
+import dev.voiceblockdeleter.Payloads;
+import dev.voiceblockdeleter.VoiceBlockDeleter;
+import dev.voiceblockdeleter.WordMatcher;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,13 +22,13 @@ import java.nio.file.Path;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
-public class SayItGoneClient implements ClientModInitializer {
+public class VoiceBlockDeleterClient implements ClientModInitializer {
     private static final int SILENCE_WARNING_TICKS = 20 * 15;
 
-    private final Path dir = FabricLoader.getInstance().getGameDir().resolve("say-it-gone");
+    private final Path dir = FabricLoader.getInstance().getGameDir().resolve("voice-block-deleter");
     private final Path micFile = dir.resolve("microphone.txt");
     private VoiceListener listener;
-    private volatile WordMatcher matcher; // null while not on a Say It Gone server
+    private volatile WordMatcher matcher; // null while not on a Voice Block Deleter server
     private volatile boolean showText;
     private volatile String lastHeard = "nothing yet";
     private boolean announced;
@@ -57,7 +57,7 @@ public class SayItGoneClient implements ClientModInitializer {
         if (matcher == null || client.player == null) return;
         if (!listener.ready()) {
             if (client.player.tickCount % 20 == 0) {
-                client.player.displayClientMessage(Component.literal("Say It Gone: " + listener.status()), true);
+                client.player.displayClientMessage(Component.literal("Voice Block Deleter: " + listener.status()), true);
             }
             return;
         }
@@ -67,7 +67,7 @@ public class SayItGoneClient implements ClientModInitializer {
             chat("Your microphone is on. Say a block's name and it's gone!", ChatFormatting.GREEN);
         }
         if (++listeningTicks == SILENCE_WARNING_TICKS && !listener.heardSound()) {
-            chat("Your microphone is silent. Pick another with /sayitgone mic", ChatFormatting.RED);
+            chat("Your microphone is silent. Pick another with /blockvoice mic", ChatFormatting.RED);
         }
     }
 
@@ -94,12 +94,12 @@ public class SayItGoneClient implements ClientModInitializer {
     private static void chat(String message, ChatFormatting color) {
         var player = Minecraft.getInstance().player;
         if (player != null) {
-            player.displayClientMessage(Component.literal("[Say It Gone] " + message).withStyle(color), false);
+            player.displayClientMessage(Component.literal("[Voice Block Deleter] " + message).withStyle(color), false);
         }
     }
 
     private void registerCommands() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("sayitgone")
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("blockvoice")
                 .executes(c -> {
                     chat("Status: " + listener.status() + ". Microphone: "
                             + (listener.micName() == null ? "system default" : listener.micName())
@@ -115,7 +115,7 @@ public class SayItGoneClient implements ClientModInitializer {
                 }))
                 .then(literal("mic")
                         .executes(c -> {
-                            chat("Type /sayitgone mic, a space, then choose: default, "
+                            chat("Type /blockvoice mic, a space, then choose: default, "
                                     + String.join(", ", VoiceListener.microphones()), ChatFormatting.GRAY);
                             return 1;
                         })
@@ -144,7 +144,7 @@ public class SayItGoneClient implements ClientModInitializer {
             Files.createDirectories(dir);
             Files.writeString(micFile, system ? "" : name);
         } catch (IOException e) {
-            SayItGone.LOG.warn("Could not save the microphone choice", e);
+            VoiceBlockDeleter.LOG.warn("Could not save the microphone choice", e);
         }
         chat("Now using " + (system ? "the system default microphone" : name), ChatFormatting.GREEN);
         return 1;
