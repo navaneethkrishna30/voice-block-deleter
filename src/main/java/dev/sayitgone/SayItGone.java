@@ -105,13 +105,11 @@ public class SayItGone implements ModInitializer {
 
         int count = remover.remove(server, target.blocks(), session.area);
         LOG.info("{} said \"{}\": {} x{}", who, word, target.name(), count);
-        if (count == 0) return; // nothing nearby, so no need to fill the chat
-        session.count(who, target.name(), count);
+        if (count > 0) session.count(who, target.name(), count);
         broadcast(server, Component.empty()
                 .append(Component.literal(who).withStyle(ChatFormatting.YELLOW))
-                .append(" said \"" + WordMatcher.normalize(word) + "\" → ")
-                .append(Component.literal(target.name() + " gone").withStyle(ChatFormatting.RED))
-                .append(Component.literal(" (" + number(count) + ")").withStyle(ChatFormatting.GRAY)));
+                .append(" said \"" + WordMatcher.normalize(word) + "\", deleting the block ")
+                .append(Component.literal(target.name()).withStyle(ChatFormatting.RED)));
     }
 
     private int say(CommandSourceStack source, String text) {
