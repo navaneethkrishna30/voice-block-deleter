@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "say-it-gone",
+  "version": "${version}",
+  "name": "Say It Gone",
+  "description": "Say a block's name out loud and it disappears around everyone. Based on the idea and code of Speak No Blocks by yorunoken.",
+  "authors": ["Nav"],
+  "contributors": ["yorunoken (Speak No Blocks)"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.sayitgone.SayItGone"],
+    "client": ["dev.sayitgone.client.SayItGoneClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "1.21.11"
+  }
+}

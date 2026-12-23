@@ -1,0 +1,7 @@
+.gradle/
+build/
+run/
+voice/
+releases/
+__pycache__/
+*.mrpack
