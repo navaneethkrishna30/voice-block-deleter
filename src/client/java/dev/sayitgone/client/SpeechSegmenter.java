@@ -1,6 +1,7 @@
 package dev.sayitgone.client;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Deque;
 
 /** Cuts a 16 kHz microphone stream into short phrases, using loudness against the background noise. */
@@ -21,7 +22,8 @@ public final class SpeechSegmenter {
     private int loudRun;
     private int quietRun;
     private int voiced;
-    private double noise = 0.003;
+    private final double[] recent = new double[150]; // loudness of the last 3 seconds
+    private int recentCount;
     private volatile double level;
 
     public double level() {
@@ -34,9 +36,7 @@ public final class SpeechSegmenter {
         for (float s : frame) sum += s * s;
         double rms = Math.sqrt(sum / frame.length);
         level = rms;
-        // The floor falls fast and rises slowly, so speech barely moves it.
-        noise = rms < noise ? noise * 0.8 + rms * 0.2 : Math.min(noise * 1.004, rms);
-        boolean loud = rms > Math.max(MIN_LEVEL, noise * (speaking ? 2.0 : 3.0));
+        boolean loud = rms > Math.max(MIN_LEVEL, noise(rms) * (speaking ? 2.0 : 3.0));
 
         frames.addLast(frame);
         levels.addLast(rms);
@@ -65,6 +65,14 @@ public final class SpeechSegmenter {
             return take(quietestCut());
         }
         return null;
+    }
+
+    /** Background noise: the quietest tenth of the last 3 seconds, so speech barely moves it. */
+    private double noise(double rms) {
+        recent[recentCount++ % recent.length] = rms;
+        double[] sorted = Arrays.copyOf(recent, Math.min(recentCount, recent.length));
+        Arrays.sort(sorted);
+        return sorted[sorted.length / 10];
     }
 
     public void reset() {

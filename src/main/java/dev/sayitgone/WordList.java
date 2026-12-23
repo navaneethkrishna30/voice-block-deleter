@@ -29,35 +29,55 @@ public final class WordList {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("say-it-gone.json");
     private static final Gson GSON = new GsonBuilder().create();
 
-    /** One group. "say" also counts inside longer words; "soundsLike" only as separate words. */
+    /**
+     * One group. "say" also counts inside longer words, "soundsLike" only as separate words,
+     * and "alone" only when it is the whole phrase.
+     */
     private static class Entry {
         List<String> say = List.of();
         List<String> soundsLike = List.of();
+        List<String> alone = List.of();
         List<String> blocks = List.of();
     }
 
     private static class Data {
-        int radius = 16;
         List<Entry> words = List.of();
     }
 
     public record Target(String name, Set<Block> blocks) {}
 
-    public final int radius;
     public final List<String> names = new ArrayList<>();
     public final List<String> soundsLike = new ArrayList<>();
+    public final List<String> alone = new ArrayList<>();
     private final Map<String, Target> byTrigger = new HashMap<>();
 
     private WordList(Data data) {
-        radius = Math.clamp(data.radius, 1, 64);
         for (Entry e : data.words) {
             Set<Block> blocks = resolve(e.blocks);
             if (blocks.isEmpty() || (e.say.isEmpty() && e.soundsLike.isEmpty())) continue;
             Target target = new Target((e.say.isEmpty() ? e.soundsLike : e.say).getFirst(), blocks);
-            names.addAll(e.say);
-            soundsLike.addAll(e.soundsLike);
-            e.say.forEach(w -> byTrigger.put(WordMatcher.normalize(w), target));
-            e.soundsLike.forEach(w -> byTrigger.put(WordMatcher.normalize(w), target));
+            add(target, e.say, e.soundsLike);
+            for (String a : e.alone) {
+                if (byTrigger.putIfAbsent(WordMatcher.normalize(a), target) == null) alone.add(a);
+            }
+        }
+        // Every other breakable block answers to its own full name.
+        Set<Block> covered = new HashSet<>(PROTECTED);
+        byTrigger.values().forEach(t -> covered.addAll(t.blocks()));
+        for (Block b : BuiltInRegistries.BLOCK) {
+            String name = BuiltInRegistries.BLOCK.getKey(b).getPath().replace('_', ' ');
+            if (covered.contains(b) || b.defaultDestroyTime() < 0 || byTrigger.containsKey(name)) continue;
+            add(new Target(name, Set.of(b)), List.of(), List.of(name));
+        }
+    }
+
+    private void add(Target target, List<String> say, List<String> separate) {
+        names.addAll(say);
+        say.forEach(w -> byTrigger.put(WordMatcher.normalize(w), target));
+        for (String w : separate) {
+            for (String form : w.endsWith("s") ? List.of(w) : List.of(w, w + "s")) {
+                if (byTrigger.putIfAbsent(WordMatcher.normalize(form), target) == null) soundsLike.add(form);
+            }
         }
     }
 
@@ -75,6 +95,10 @@ public final class WordList {
         } catch (RuntimeException e) {
             throw new IOException(FILE + ": " + e.getMessage(), e);
         }
+    }
+
+    public int size() {
+        return names.size() + soundsLike.size() + alone.size();
     }
 
     public Target target(String trigger) {

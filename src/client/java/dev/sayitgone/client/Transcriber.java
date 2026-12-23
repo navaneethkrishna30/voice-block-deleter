@@ -1,76 +1,51 @@
 package dev.sayitgone.client;
 
-import io.github.givimad.whisperjni.WhisperContext;
-import io.github.givimad.whisperjni.WhisperFullParams;
-import io.github.givimad.whisperjni.WhisperJNI;
+import com.k2fsa.sherpa.onnx.OfflineModelConfig;
+import com.k2fsa.sherpa.onnx.OfflineRecognizer;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OfflineStream;
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 
-/** Turns one phrase of 16 kHz audio into text with Whisper, on the CPU. */
+/** Turns one phrase of 16 kHz audio into text with NVIDIA's Parakeet model, on the CPU. */
 public final class Transcriber implements AutoCloseable {
-    /** Nudges Whisper towards Minecraft words it would otherwise mishear. */
-    public static final String PROMPT = "Playing Minecraft: netherrack, deepslate, obsidian, glowstone, iron ore, oak log, "
-            + "cobblestone, lava, creeper, enderman.";
+    private static final int TAIL = 4800; // 300 ms of silence, or the last word can go missing
 
-    private static boolean loaded;
+    private final OfflineRecognizer recognizer;
 
-    private final WhisperJNI whisper;
-    private final WhisperContext context;
-    private final int threads;
-    private final String prompt;
-
-    public Transcriber(Path model) throws IOException {
-        this(model, Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 2, 4), PROMPT);
+    public Transcriber(Path model) {
+        this(model, Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 2, 4));
     }
 
-    public Transcriber(Path model, int threads, String prompt) throws IOException {
-        synchronized (Transcriber.class) {
-            if (!loaded) {
-                WhisperJNI.loadLibrary();
-                WhisperJNI.setLibraryLogger(null);
-                loaded = true;
-            }
-        }
-        this.threads = threads;
-        this.prompt = prompt;
-        whisper = new WhisperJNI();
-        context = whisper.init(model);
-        if (context == null) throw new IOException("Whisper could not read " + model);
+    public Transcriber(Path model, int threads) {
+        recognizer = new OfflineRecognizer(OfflineRecognizerConfig.builder().setOfflineModelConfig(
+                OfflineModelConfig.builder()
+                        .setTransducer(OfflineTransducerModelConfig.builder()
+                                .setEncoder(model.resolve("encoder.int8.onnx").toString())
+                                .setDecoder(model.resolve("decoder.int8.onnx").toString())
+                                .setJoiner(model.resolve("joiner.int8.onnx").toString())
+                                .build())
+                        .setTokens(model.resolve("tokens.txt").toString())
+                        .setModelType("nemo_transducer")
+                        .setNumThreads(threads)
+                        .build()).build());
     }
 
     public String transcribe(float[] phrase) {
-        String text = run(phrase, 128);
-        // With a small window Whisper sometimes gets stuck repeating a word. Nobody talks that fast.
-        if (text.length() > 20 + 30 * phrase.length / 16000) {
-            text = run(phrase, 1500);
-            if (text.length() > 20 + 30 * phrase.length / 16000) return "";
+        OfflineStream stream = recognizer.createStream();
+        try {
+            stream.acceptWaveform(Arrays.copyOf(phrase, phrase.length + TAIL), SpeechSegmenter.SAMPLE_RATE);
+            recognizer.decode(stream);
+            return recognizer.getResult(stream).getText().trim();
+        } finally {
+            stream.release();
         }
-        return text;
-    }
-
-    private String run(float[] phrase, int extraWindow) {
-        // Whisper needs over a second of audio, so short phrases get silence added at the end.
-        float[] audio = Arrays.copyOf(phrase, Math.max(phrase.length + 4800, 20000));
-        WhisperFullParams p = new WhisperFullParams();
-        p.nThreads = threads;
-        p.language = "en";
-        p.noTimestamps = true;
-        p.singleSegment = true;
-        p.suppressNonSpeechTokens = true;
-        p.temperatureInc = 0; // no slow retries
-        p.initialPrompt = prompt;
-        // Only look at as much of Whisper's 30 second window as the phrase needs. Much faster.
-        p.audioCtx = Math.min(1500, (int) (audio.length / 16000.0 * 50) + extraWindow);
-        if (whisper.full(context, p, audio, audio.length) != 0) return "";
-        StringBuilder text = new StringBuilder();
-        for (int i = 0; i < whisper.fullNSegments(context); i++) text.append(whisper.fullGetSegmentText(context, i));
-        return text.toString().replaceAll("\\[.*?]|\\(.*?\\)|\\*.*?\\*", " ").trim();
     }
 
     @Override
     public void close() {
-        whisper.free(context);
+        recognizer.release();
     }
 }

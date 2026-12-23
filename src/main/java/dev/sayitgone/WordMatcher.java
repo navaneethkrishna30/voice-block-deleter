@@ -2,8 +2,10 @@ package dev.sayitgone;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** Finds block names in spoken text. Longer names win, so "glowstone" is not also "stone". */
 public final class WordMatcher {
@@ -13,14 +15,17 @@ public final class WordMatcher {
     private record Trigger(String text, boolean insideWords) {}
 
     private final List<Trigger> triggers = new ArrayList<>();
+    private final Set<String> alone = new HashSet<>();
 
     /**
-     * @param names     block names, also found inside longer words
+     * @param names      block names, also found inside longer words
      * @param soundsLike words that only count when said on their own, such as mishearings
+     * @param alone      everyday words that only count as the whole phrase, such as "or" for "ore"
      */
-    public WordMatcher(List<String> names, List<String> soundsLike) {
+    public WordMatcher(List<String> names, List<String> soundsLike, List<String> alone) {
         names.forEach(n -> triggers.add(new Trigger(normalize(n), !n.contains(" "))));
         soundsLike.forEach(s -> triggers.add(new Trigger(normalize(s), false)));
+        alone.forEach(a -> this.alone.add(normalize(a)));
         triggers.removeIf(t -> t.text().isEmpty());
         triggers.sort(Comparator.comparingInt((Trigger t) -> t.text().length()).reversed());
     }
@@ -30,7 +35,9 @@ public final class WordMatcher {
     }
 
     public List<Hit> find(String spoken) {
-        String original = " " + normalize(spoken) + " ";
+        String text = normalize(spoken);
+        if (alone.contains(text)) return List.of(new Hit(text, text));
+        String original = " " + text + " ";
         StringBuilder left = new StringBuilder(original);
         List<Hit> hits = new ArrayList<>();
         for (Trigger t : triggers) {

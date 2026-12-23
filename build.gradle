@@ -16,14 +16,26 @@ loom {
     }
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    // sherpa-onnx is only published on its GitHub releases page.
+    ivy {
+        url = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
+        patternLayout { artifact "v[revision]/[module]-[revision].[ext]" }
+        metadataSources { artifact() }
+        content { includeGroup "com.k2fsa.sherpa.onnx" }
+    }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation include("io.github.givimad:whisper-jni:1.7.1")
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation include("com.k2fsa.sherpa.onnx:sherpa-onnx-jvm:1.13.8")
+    runtimeOnly include("com.k2fsa.sherpa.onnx:sherpa-onnx-native-lib-win-x64:1.13.8")
+    runtimeOnly include("com.k2fsa.sherpa.onnx:sherpa-onnx-native-lib-linux-x64:1.13.8")
 }
 
 processResources {
@@ -37,3 +49,12 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar { from("LICENSE.txt") }
+
+// Runs the finished jar the way a launcher does: gradle prodClient -Pserver=host:port
+tasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    runDir = file("run/prod")
+    jvmArgs.add("-Xmx1600m")
+    if (project.hasProperty("server")) {
+        programArgs.addAll("--quickPlayMultiplayer", project.property("server"), "--username", "Tester2")
+    }
+}

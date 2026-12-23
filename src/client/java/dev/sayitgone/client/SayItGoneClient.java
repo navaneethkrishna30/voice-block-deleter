@@ -40,7 +40,7 @@ public class SayItGoneClient implements ClientModInitializer {
         listener.start();
 
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Words.TYPE, (words, context) -> {
-            matcher = new WordMatcher(words.names(), words.soundsLike());
+            matcher = new WordMatcher(words.names(), words.soundsLike(), words.alone());
             announced = false;
             listeningTicks = 0;
             listener.setListening(true);

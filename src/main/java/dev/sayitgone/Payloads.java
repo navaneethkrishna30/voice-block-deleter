@@ -15,10 +15,11 @@ public final class Payloads {
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).cast();
 
     /** Server to client: the words to listen for. */
-    public record Words(List<String> names, List<String> soundsLike) implements CustomPacketPayload {
-        public static final Type<Words> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SayItGone.ID, "words"));
+    public record Words(List<String> names, List<String> soundsLike, List<String> alone) implements CustomPacketPayload {
+        public static final Type<Words> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SayItGone.ID, "words_v2"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Words> CODEC =
-                StreamCodec.composite(STRINGS, Words::names, STRINGS, Words::soundsLike, Words::new);
+                StreamCodec.composite(STRINGS, Words::names, STRINGS, Words::soundsLike,
+                        STRINGS, Words::alone, Words::new);
 
         @Override
         public Type<Words> type() {

@@ -1,2 +1,4 @@
 Copyright (c) 2026 
 All rights reserved.
+
+Speech recognition: NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0), run with sherpa-onnx (Apache-2.0).
