@@ -56,7 +56,7 @@ public class VoiceBlockDeleterClient implements ClientModInitializer {
     }
 
     private final Mode blocks = new Mode(VoiceBlockDeleter.ID, "a block's name and it's gone", Payloads.Said::new);
-    private final Mode mobs = new Mode("mob-names", "a mob's name and it spawns", Payloads.MobSaid::new);
+    private final Mode mobs = new Mode("voice-mob-spawner", "a mob's name and it spawns", Payloads.MobSaid::new);
     private final List<Mode> modes = List.of(blocks, mobs);
     private volatile boolean showText;
     private volatile String lastHeard = "nothing yet";

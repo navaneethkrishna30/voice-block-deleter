@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Nav
+Copyright (c) 2026 Nav (https://github.com/navaneethkrishna30/voice-block-deleter)
 Copyright (c) 2026 yorunoken (parts from Speak No Blocks)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

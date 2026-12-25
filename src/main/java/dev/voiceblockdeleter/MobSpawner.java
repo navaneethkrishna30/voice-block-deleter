@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** The second voice challenge: say a mob's name and one spawns on every player. */
-final class MobNames {
+final class MobSpawner {
     private static final long REPEAT_MILLIS = 1500;
     private static final String TAG = "voice-mob";
     private static final double NEARBY = 64;
@@ -43,7 +43,7 @@ final class MobNames {
     private static final Set<EntityType<?>> NEED_ONE_NEARBY = Set.of(EntityTypes.BLAZE, EntityTypes.ENDERMAN);
     private static final float DRAGON_HEALTH = 10;
 
-    private final Challenge challenge = Challenge.register("mob-names", "Mob Names", "Say a mob's name and it spawns on everyone.")
+    private final Challenge challenge = Challenge.register("voice-mob-spawner", "Voice Mob Spawner", "Say a mob's name and it spawns on everyone.")
             .setting(100, 10, 1000, n -> "at most " + n + " spoken mobs alive")
             .onStart(this::started);
     private final Map<EntityType<?>, Long> lastUsed = new HashMap<>();
@@ -66,7 +66,7 @@ final class MobNames {
                 said(context.server(), context.player().getName().getString(), context.player(), payload.word(), payload.trigger());
             }
         });
-        CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(Commands.literal("mobnames")
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(Commands.literal("mobspawner")
                 .then(op("start").executes(c -> ChallengeCore.report(c.getSource(), challenge,
                         challenge.start(c.getSource().getServer()), "is already on for everyone")))
                 .then(op("stop").executes(c -> ChallengeCore.report(c.getSource(), challenge,
@@ -89,7 +89,7 @@ final class MobNames {
     /** Pretends someone said this. */
     private int say(CommandSourceStack source, String text) {
         if (!challenge.isRunning(source.getServer())) {
-            source.sendFailure(Component.literal("Mob Names is not running."));
+            source.sendFailure(Component.literal("Voice Mob Spawner is not running."));
             return 0;
         }
         var hits = new WordMatcher(words.names, words.soundsLike, words.alone).find(text);
@@ -185,12 +185,12 @@ final class MobNames {
                 Map.entry("ghast", List.of("gast", "guest")),
                 Map.entry("happy_ghast", List.of("happy guest", "happy gast")),
                 Map.entry("wither", List.of("wherewithal", "withers")),
-                Map.entry("zombified_piglin", List.of("pigman", "zombie pigman", "zombie piglin", "zombified pig", "so if i piglin")),
+                Map.entry("zombified_piglin", List.of("pigman", "zombie pigman", "zombie piglin", "zombified pig", "so if i piglin", "zombie fight begin")),
                 Map.entry("piglin", List.of("pig lin", "piglet")),
                 Map.entry("hoglin", List.of("hog lin", "hogland")),
-                Map.entry("iron_golem", List.of("golem", "golems", "iron column", "hiding column")),
+                Map.entry("iron_golem", List.of("golem", "golems", "iron column", "hiding column", "iron willem")),
                 Map.entry("snow_golem", List.of("snow gallon", "snow column")),
-                Map.entry("piglin_brute", List.of("pigeon brute")),
+                Map.entry("piglin_brute", List.of("pigeon brute", "piglin root")),
                 Map.entry("wither_skeleton", List.of("with a skeleton")),
                 Map.entry("drowned", List.of("drown")),
                 Map.entry("wolf", List.of("wolves")),
@@ -210,14 +210,14 @@ final class MobNames {
         private static final Map<String, List<String>> ALONE = Map.ofEntries(
                 Map.entry("pig", List.of("peg", "pink", "pick")),
                 Map.entry("witch", List.of("which", "wedge", "rich")),
-                Map.entry("sheep", List.of("ship", "shape")),
+                Map.entry("sheep", List.of("ship", "shape", "cheap")),
                 Map.entry("bat", List.of("bad", "vat")),
                 Map.entry("mooshroom", List.of("mushroom")),
                 Map.entry("cow", List.of("cao", "kau")),
                 Map.entry("allay", List.of("ali", "ellie", "alley")),
                 Map.entry("bee", List.of("b", "be")),
                 Map.entry("bogged", List.of("bugged")),
-                Map.entry("cod", List.of("card", "cut")),
+                Map.entry("cod", List.of("card", "cut", "cord")),
                 Map.entry("endermite", List.of("it does might")),
                 Map.entry("frog", List.of("frock")),
                 Map.entry("goat", List.of("got")),
@@ -225,7 +225,7 @@ final class MobNames {
                 Map.entry("polar_bear", List.of("polar")),
                 Map.entry("sniffer", List.of("see for")),
                 Map.entry("squid", List.of("click")),
-                Map.entry("vex", List.of("vix", "wix", "lix", "licks")));
+                Map.entry("vex", List.of("mix", "vix", "wix", "lix", "licks")));
 
         final List<String> names = new ArrayList<>();
         final List<String> soundsLike = new ArrayList<>();

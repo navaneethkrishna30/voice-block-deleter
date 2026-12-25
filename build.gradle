@@ -18,7 +18,7 @@ loom {
 
 repositories {
     mavenCentral()
-    // Challenge Core, built from its own project. It is packed into this mod's jar.
+    // Panic's Challenges Core, built from its own project. It is packed into this mod's jar.
     maven {
         url = file("libs")
         content { includeGroup "dev.challengecore" }
@@ -55,7 +55,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation include("dev.challengecore:challenge-core:1.1.0")
+    implementation include("dev.challengecore:challenge-core:1.1.1")
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     implementation include("com.k2fsa.sherpa.onnx:sherpa-onnx-jvm:1.13.8")
     runtimeOnly include("com.k2fsa.sherpa.onnx:sherpa-onnx-native-lib-win-x64:1.13.8")

@@ -3,7 +3,7 @@
   "component": {
     "group": "dev.challengecore",
     "module": "challenge-core",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -25,13 +25,13 @@
       },
       "files": [
         {
-          "name": "challenge-core-1.1.0.jar",
-          "url": "challenge-core-1.1.0.jar",
-          "size": 172292,
-          "sha512": "e602313a35c2eac3bca111a1d147f6f9107ccfda6a7bed50e5d7917b15950e238abad87307e2d371dd60de312d450ff6e4e1633f18c867ceaed22cd744657fb9",
-          "sha256": "07428151d5ad677d3f01898ff61f28b5f7e93bf3b8e73d03e0c8462fa501ed93",
-          "sha1": "6116f9cfcbedbe82f03436a7385e1e6d952ab631",
-          "md5": "2eb229404a7cefc63a28aa6c4b664a84"
+          "name": "challenge-core-1.1.1.jar",
+          "url": "challenge-core-1.1.1.jar",
+          "size": 172420,
+          "sha512": "732ef389040a047d9147a5da99fd2417bc53594353f4662f0d922c7329999e4365412174d176c5109620aef859cc5c0e14028b0b2f14d49ae8a4e32ddc2c5984",
+          "sha256": "43fdbc3abdbce9c0cd7cb4e158f1af945cb6f0c064013273447205d403d4af13",
+          "sha1": "61d5462d988c5c182eead238270e6ee29e7e55c2",
+          "md5": "c33c88a2ff4ea04f151d217e02d39766"
         }
       ]
     },
@@ -62,13 +62,13 @@
       ],
       "files": [
         {
-          "name": "challenge-core-1.1.0.jar",
-          "url": "challenge-core-1.1.0.jar",
-          "size": 172292,
-          "sha512": "e602313a35c2eac3bca111a1d147f6f9107ccfda6a7bed50e5d7917b15950e238abad87307e2d371dd60de312d450ff6e4e1633f18c867ceaed22cd744657fb9",
-          "sha256": "07428151d5ad677d3f01898ff61f28b5f7e93bf3b8e73d03e0c8462fa501ed93",
-          "sha1": "6116f9cfcbedbe82f03436a7385e1e6d952ab631",
-          "md5": "2eb229404a7cefc63a28aa6c4b664a84"
+          "name": "challenge-core-1.1.1.jar",
+          "url": "challenge-core-1.1.1.jar",
+          "size": 172420,
+          "sha512": "732ef389040a047d9147a5da99fd2417bc53594353f4662f0d922c7329999e4365412174d176c5109620aef859cc5c0e14028b0b2f14d49ae8a4e32ddc2c5984",
+          "sha256": "43fdbc3abdbce9c0cd7cb4e158f1af945cb6f0c064013273447205d403d4af13",
+          "sha1": "61d5462d988c5c182eead238270e6ee29e7e55c2",
+          "md5": "c33c88a2ff4ea04f151d217e02d39766"
         }
       ]
     }

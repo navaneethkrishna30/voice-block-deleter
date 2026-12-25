@@ -11,7 +11,7 @@ A Fabric mod for Minecraft 26.3 and newer, made for playing with friends.
 - Saying "ore" deletes every ore.
 - Blocks you need to finish the game are safe: end portal frames, spawners and the dragon egg.
 - English only.
-- A second challenge, Mob Names, spawns the mobs you say. See [below](#mob-names).
+- A second challenge, Voice Mob Spawner, spawns the mobs you say. See [below](#voice-mob-spawner).
 
 ## Install
 
@@ -52,7 +52,7 @@ On your own computer:
 | `/blockvoice mute`, `/blockvoice unmute` | Turns listening off and on |
 | `/blockvoice showtext` | Shows everything it hears |
 
-## Mob Names
+## Voice Mob Spawner
 
 Say a mob's name and one spawns on every player. It uses the same microphone and speech model, and both challenges can run together. Then "enderman" also costs you your end stone.
 
@@ -64,11 +64,11 @@ Say a mob's name and one spawns on every player. It uses the same microphone and
 
 | Command | What it does |
 |---|---|
-| `/mobnames start`, `/mobnames stop` | Turns it on for everyone, or off |
-| `/challenge start mob-names <players>` | Only the words of these players count |
-| `/challenge set mob-names <10-1000>` | How many spoken mobs can be alive |
-| `/mobnames clear` | Removes all spoken mobs |
-| `/mobnames say <text>` | Pretends someone said this |
+| `/mobspawner start`, `/mobspawner stop` | Turns it on for everyone, or off |
+| `/challenge start voice-mob-spawner <players>` | Only the words of these players count |
+| `/challenge set voice-mob-spawner <10-1000>` | How many spoken mobs can be alive |
+| `/mobspawner clear` | Removes all spoken mobs |
+| `/mobspawner say <text>` | Pretends someone said this |
 
 ## Word list
 
@@ -110,4 +110,10 @@ python3 tools/make_pack.py SERVER:PORT   # a Modrinth modpack that already lists
 - Idea and early code: [Speak No Blocks](https://modrinth.com/mod/speak-no-blocks) by yorunoken (MIT).
 - Speech model: [Parakeet Unified EN 0.6B](https://huggingface.co/nvidia/parakeet-unified-en-0.6b) by NVIDIA ([NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)), run with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0).
 
-MIT license, see [LICENSE.txt](LICENSE.txt).
+## More challenges
+
+This mod is part of [Panic's Challenges](https://github.com/navaneethkrishna30/panics-challenges), a modpack with all of them.
+
+## License
+
+[MIT](LICENSE.txt). You can freely use, copy, change and share this mod, also in your own mods, modpacks and videos. In return, credit it with a link to this repository: <https://github.com/navaneethkrishna30/voice-block-deleter>. The license text has that link, so keep the text with every copy.

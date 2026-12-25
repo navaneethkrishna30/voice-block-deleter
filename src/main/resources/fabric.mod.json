@@ -10,6 +10,11 @@
   "contributors": [
     "yorunoken (Speak No Blocks)"
   ],
+  "contact": {
+    "homepage": "https://github.com/navaneethkrishna30/voice-block-deleter",
+    "sources": "https://github.com/navaneethkrishna30/voice-block-deleter",
+    "issues": "https://github.com/navaneethkrishna30/voice-block-deleter/issues"
+  },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {

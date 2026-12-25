@@ -42,7 +42,7 @@ public class VoiceBlockDeleter implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        new MobNames().register();
+        new MobSpawner().register();
         PayloadTypeRegistry.clientboundPlay().register(Payloads.Words.TYPE, Payloads.Words.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.Said.TYPE, Payloads.Said.CODEC);
 

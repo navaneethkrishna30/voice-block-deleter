@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+- Mob Names is now called Voice Mob Spawner. Start it with `/mobspawner start` or `/challenge start voice-mob-spawner`.
+- Knows more mishearings of mob names.
+- Server and players both need this version.
+
 ## 1.5.0
 
 - New challenge Mob Names: say a mob's name and it spawns on everyone. Start it with `/mobnames start`.
