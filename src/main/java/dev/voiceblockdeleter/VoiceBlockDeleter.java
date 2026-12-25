@@ -3,6 +3,8 @@ package dev.voiceblockdeleter;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.challengecore.Challenge;
+import dev.challengecore.ChallengeCore;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -13,11 +15,12 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,6 +33,8 @@ public class VoiceBlockDeleter implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Voice Block Deleter");
     private static final long REPEAT_MILLIS = 1500;
 
+    private final Challenge challenge = Challenge.register(ID, "Voice Block Deleter", "Say a block's name and it's gone.")
+            .onStart(this::started).onStop(this::stopped);
     private final BlockRemover remover = new BlockRemover();
     private final Map<String, Long> lastUsed = new HashMap<>();
     private WordList words;
@@ -37,8 +42,9 @@ public class VoiceBlockDeleter implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        PayloadTypeRegistry.playS2C().register(Payloads.Words.TYPE, Payloads.Words.CODEC);
-        PayloadTypeRegistry.playC2S().register(Payloads.Said.TYPE, Payloads.Said.CODEC);
+        new MobNames().register();
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.Words.TYPE, Payloads.Words.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.Said.TYPE, Payloads.Said.CODEC);
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             lastUsed.clear();
@@ -55,38 +61,38 @@ public class VoiceBlockDeleter implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> remover.tick());
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!sendWords(handler.getPlayer())) {
-                handler.getPlayer().sendSystemMessage(Component.literal(
-                        "Your voice won't count: you need the newest Voice Block Deleter modpack.").withStyle(ChatFormatting.RED));
+            if (!sendWords(handler.getPlayer()) && challenge.isOn(server)) warnOutdated(handler.getPlayer());
+        });
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Said.TYPE, (payload, context) -> {
+            if (challenge.affects(context.player())) {
+                said(context.server(), context.player().getName().getString(), payload.word(), payload.trigger());
             }
         });
-        ServerPlayNetworking.registerGlobalReceiver(Payloads.Said.TYPE, (payload, context) ->
-                said(context.server(), context.player().getName().getString(), payload.word(), payload.trigger()));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
                 Commands.literal("blockdeleter")
                         .then(Commands.literal("stats")
                                 .executes(c -> stats(c.getSource()))
-                                .then(Commands.argument("player", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(session.players.keySet(), b))
+                                .then(Commands.argument("player", ServerArguments.word())
+                                        .suggests(ServerArguments.suggest(() -> session.players.keySet()))
                                         .executes(c -> stats(c.getSource(), StringArgumentType.getString(c, "player")))))
                         .then(op("start").executes(c -> start(c.getSource())))
                         .then(op("stop").executes(c -> stop(c.getSource())))
                         .then(op("pause").executes(c -> pause(c.getSource())))
                         .then(op("resume").executes(c -> resume(c.getSource())))
                         .then(op("set-deletion-radius").then(
-                                Commands.argument("blocks", IntegerArgumentType.integer(0, Area.MAX_RADIUS)).executes(c ->
+                                Commands.argument("blocks", ServerArguments.integer(0, Area.MAX_RADIUS)).executes(c ->
                                         setArea(c.getSource(), new Area(false, IntegerArgumentType.getInteger(c, "blocks"))))))
                         .then(op("set-deletion-chunks").then(
-                                Commands.argument("chunks", IntegerArgumentType.integer(0, Area.MAX_CHUNKS)).executes(c ->
+                                Commands.argument("chunks", ServerArguments.integer(0, Area.MAX_CHUNKS)).executes(c ->
                                         setArea(c.getSource(), new Area(true, IntegerArgumentType.getInteger(c, "chunks"))))))
-                        .then(op("say").then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(op("say").then(Commands.argument("text", ServerArguments.greedyString())
                                 .executes(c -> say(c.getSource(), StringArgumentType.getString(c, "text")))))
                         .then(op("reload").executes(c -> reload(c.getSource())))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
-        return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        return Commands.literal(name).requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
     }
 
     private boolean sendWords(ServerPlayer player) {
@@ -97,7 +103,7 @@ public class VoiceBlockDeleter implements ModInitializer {
 
     private void said(MinecraftServer server, String who, String word, String trigger) {
         WordList.Target target = words.target(trigger);
-        if (target == null || session.state != Session.State.RUNNING) return;
+        if (target == null || !challenge.isRunning(server)) return;
         long now = System.currentTimeMillis();
         Long last = lastUsed.get(target.name());
         if (last != null && now - last < REPEAT_MILLIS) return;
@@ -113,8 +119,8 @@ public class VoiceBlockDeleter implements ModInitializer {
     }
 
     private int say(CommandSourceStack source, String text) {
-        if (session.state != Session.State.RUNNING) {
-            source.sendFailure(Component.literal("Voice Block Deleter is " + session.state.name().toLowerCase() + "."));
+        if (!challenge.isRunning(source.getServer())) {
+            source.sendFailure(Component.literal("Voice Block Deleter is not running."));
             return 0;
         }
         var hits = new WordMatcher(words.names, words.soundsLike, words.alone).find(text);
@@ -123,47 +129,40 @@ public class VoiceBlockDeleter implements ModInitializer {
         return hits.size();
     }
 
-    private int start(CommandSourceStack source) {
+    /** A new game: from off to on, by any command. */
+    private void started(MinecraftServer server) {
         session.players.clear();
-        setState(source, Session.State.RUNNING, "New game! Say a block's name and it's gone.");
-        return 1;
+        session.save();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (!ServerPlayNetworking.canSend(p, Payloads.Words.TYPE)) warnOutdated(p);
+        }
+    }
+
+    private void stopped(MinecraftServer server) {
+        remover.clear();
+        session.save();
+        if (!session.players.isEmpty()) broadcast(server, ranking());
+    }
+
+    static void warnOutdated(ServerPlayer player) {
+        player.sendSystemMessage(Component.literal("Your voice won't count: you need the newest Voice Block Deleter modpack.")
+                .withStyle(ChatFormatting.RED));
+    }
+
+    private int start(CommandSourceStack source) {
+        return ChallengeCore.report(source, challenge, challenge.start(source.getServer()), "is already on for everyone");
     }
 
     private int stop(CommandSourceStack source) {
-        if (session.state == Session.State.STOPPED) {
-            source.sendFailure(Component.literal("It is already stopped. /blockdeleter start begins a new game."));
-            return 0;
-        }
-        remover.clear();
-        setState(source, Session.State.STOPPED, "Game over. Block names are safe again.");
-        broadcast(source.getServer(), ranking());
-        return 1;
+        return ChallengeCore.report(source, challenge, challenge.stop(source.getServer()), "is already off");
     }
 
     private int pause(CommandSourceStack source) {
-        if (session.state != Session.State.RUNNING) {
-            source.sendFailure(Component.literal("It is not running."));
-            return 0;
-        }
-        setState(source, Session.State.PAUSED, "Paused. /blockdeleter resume carries on.");
-        return 1;
+        return ChallengeCore.report(source, challenge, challenge.setPaused(source.getServer(), true), "is not running");
     }
 
     private int resume(CommandSourceStack source) {
-        if (session.state != Session.State.PAUSED) {
-            source.sendFailure(Component.literal(session.state == Session.State.RUNNING
-                    ? "It is already running." : "The game was stopped. /blockdeleter start begins a new one."));
-            return 0;
-        }
-        setState(source, Session.State.RUNNING, "Back on. Watch your words!");
-        return 1;
-    }
-
-    private void setState(CommandSourceStack source, Session.State state, String message) {
-        session.state = state;
-        session.save();
-        LOG.info("{}: {}", source.getTextName(), state);
-        broadcast(source.getServer(), Component.literal(message).withStyle(ChatFormatting.GOLD));
+        return ChallengeCore.report(source, challenge, challenge.setPaused(source.getServer(), false), "is not paused");
     }
 
     private int setArea(CommandSourceStack source, Area area) {

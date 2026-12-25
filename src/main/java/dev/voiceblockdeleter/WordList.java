@@ -11,9 +11,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,6 +31,11 @@ public final class WordList {
             Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR);
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("voice-block-deleter.json");
+    /** SHA-256 of earlier default lists. A file that was never edited is replaced by the new default. */
+    private static final Set<String> OLD_DEFAULTS = Set.of(
+            "c5619c081b277f823adad8a4766090141dedfb55e49edcb76cb189b04fcc7a93", // 1.2
+            "a8b24c6ac5be045125b0e3e79ecb93cf654c3e256546e95b7ecf76eed905f0a2"); // 1.3.0
+
     private static final Gson GSON = new GsonBuilder().create();
 
     /**
@@ -82,11 +91,11 @@ public final class WordList {
     }
 
     public static WordList load() throws IOException {
-        if (Files.notExists(FILE)) {
+        if (Files.notExists(FILE) || OLD_DEFAULTS.contains(sha256(FILE))) {
             try (InputStream in = WordList.class.getResourceAsStream("/voice-block-deleter-default.json")) {
                 if (in == null) throw new IOException("Default word list is missing from the mod");
                 Files.createDirectories(FILE.getParent());
-                Files.copy(in, FILE);
+                Files.copy(in, FILE, StandardCopyOption.REPLACE_EXISTING);
             }
         }
         try {
@@ -94,6 +103,14 @@ public final class WordList {
             return new WordList(data == null ? new Data() : data);
         } catch (RuntimeException e) {
             throw new IOException(FILE + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static String sha256(Path file) throws IOException {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
         }
     }
 

@@ -18,8 +18,6 @@ public final class Session {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("voice-block-deleter-session.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public enum State { RUNNING, PAUSED, STOPPED }
-
     /** What one player has deleted, by word. */
     public static final class Player {
         public Map<String, Integer> timesSaid = new LinkedHashMap<>();
@@ -40,7 +38,6 @@ public final class Session {
         }
     }
 
-    public State state = State.RUNNING;
     public Area area = new Area(false, 16);
     public Map<String, Player> players = new LinkedHashMap<>();
 
@@ -61,7 +58,7 @@ public final class Session {
         try {
             if (Files.exists(FILE)) {
                 Session s = GSON.fromJson(Files.readString(FILE), Session.class);
-                if (s != null && s.state != null && s.area != null && s.players != null) return s;
+                if (s != null && s.area != null && s.players != null) return s;
             }
         } catch (IOException | JsonParseException e) {
             VoiceBlockDeleter.LOG.warn("Could not read {}, starting fresh", FILE, e);

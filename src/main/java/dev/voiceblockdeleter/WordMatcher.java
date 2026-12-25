@@ -6,11 +6,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** Finds block names in spoken text. Longer names win, so "glowstone" is not also "stone". */
 public final class WordMatcher {
     /** What was said ("enderman") and the trigger inside it ("end"). */
     public record Hit(String said, String trigger) {}
+
+    private static final Pattern REPEATED = Pattern.compile("\\b(\\w+)(?: \\1\\b)+");
 
     private record Trigger(String text, boolean insideWords) {}
 
@@ -35,7 +38,8 @@ public final class WordMatcher {
     }
 
     public List<Hit> find(String spoken) {
-        String text = normalize(spoken);
+        // the speech model sometimes repeats a word: "zombie zombie zombie" is one zombie
+        String text = REPEATED.matcher(normalize(spoken)).replaceAll("$1");
         if (alone.contains(text)) return List.of(new Hit(text, text));
         String original = " " + text + " ";
         StringBuilder left = new StringBuilder(original);

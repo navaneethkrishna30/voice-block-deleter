@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.5.0
+
+- New challenge Mob Names: say a mob's name and it spawns on everyone. Start it with `/mobnames start`.
+- Hears very short words better, for block names too: when nothing comes out, it listens to the same recording again in other ways.
+- A word that the speech model repeats counts once.
+- Server and players both need this version for Mob Names.
+
+## 1.4.0
+
+- Off in a new world until an operator starts it. The state is now saved with the world.
+- Shows at the top right that it is on, and for whom.
+- Can affect some players only, with `/challenge`.
+- The microphone is only used while the challenge affects you.
+- Server and players both need this version.
+
+## 1.3.1
+
+- Hears short words better, and knows more mishearings.
+
+## 1.3.0
+
+- Hears block names better: a newer speech model, which now knows which block names to expect.
+- More known mishearings in the word list. A list you never edited is updated by itself.
+- The new model is downloaded once (about 660 MB). You can delete the old folder `voice-block-deleter/parakeet-tdt-0.6b-v2-int8`.
+
+## 1.2.1
+
+- Works on Minecraft 26.3, 26.4 and 26.4.1 with one file. Minecraft 1.21.11 stays on 1.2.0.
+
 ## 1.2.0
 
 - New name: Voice Block Deleter, which used to be Say It Gone. It also has a logo now.

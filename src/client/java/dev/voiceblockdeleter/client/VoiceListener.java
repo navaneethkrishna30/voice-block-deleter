@@ -29,6 +29,7 @@ public final class VoiceListener {
     private volatile boolean micOpen;
     private volatile boolean heardSound;
     private volatile String status = "starting";
+    private volatile String hints = "";
     private volatile String micName; // null means the system default
 
     public VoiceListener(Path dir, String micName, Consumer<String> onText, Consumer<String> onProblem) {
@@ -53,6 +54,11 @@ public final class VoiceListener {
     public void setListening(boolean on) {
         listening = on;
         heardSound = false;
+    }
+
+    /** Block names the speech model should expect. */
+    public void setHints(List<String> words) {
+        hints = Transcriber.hints(words);
     }
 
     public void setMuted(boolean value) {
@@ -98,7 +104,7 @@ public final class VoiceListener {
             Path model = ModelFile.get(dir, p -> status = "downloading the speech model, " + p + "%");
             status = "loading the speech model";
             transcriber = new Transcriber(model);
-            transcriber.transcribe(new float[SpeechSegmenter.SAMPLE_RATE]); // warm up
+            transcriber.transcribe(new float[SpeechSegmenter.SAMPLE_RATE], ""); // warm up
         } catch (UnsatisfiedLinkError e) {
             boolean windows = System.getProperty("os.name").toLowerCase().contains("win");
             fail(windows ? "Windows is missing the Visual C++ runtime. Install https://aka.ms/vs/17/release/vc_redist.x64.exe "
@@ -117,7 +123,7 @@ public final class VoiceListener {
             try {
                 float[] phrase = phrases.take();
                 long start = System.nanoTime();
-                String text = transcriber.transcribe(SpeechSegmenter.normalize(phrase));
+                String text = transcriber.transcribe(SpeechSegmenter.normalize(phrase), hints);
                 VoiceBlockDeleter.LOG.debug("{} ms: {}", (System.nanoTime() - start) / 1_000_000, text);
                 if (!text.isBlank()) onText.accept(text);
             } catch (InterruptedException e) {

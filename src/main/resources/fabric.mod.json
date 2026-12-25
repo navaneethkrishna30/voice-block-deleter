@@ -23,7 +23,7 @@
   "depends": {
     "fabricloader": ">=0.18.0",
     "fabric-api": "*",
-    "minecraft": "1.21.11"
+    "minecraft": ">=26.3"
   },
   "icon": "assets/voice-block-deleter/icon.png"
 }

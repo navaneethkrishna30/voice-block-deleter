@@ -21,18 +21,18 @@ import java.util.function.IntConsumer;
 
 /** Gets the speech model (660 MB) once and checks that the files are the right ones. */
 public final class ModelFile {
-    private static final String FOLDER = "parakeet-tdt-0.6b-v2-int8";
+    private static final String FOLDER = "parakeet-unified-en-0.6b-int8";
     private static final String BASE =
-            "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/main/";
+            "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/main/";
     private static final int TRIES = 5;
 
     private record Part(String name, long size, String sha256) {}
 
     private static final List<Part> PARTS = List.of(
-            new Part("tokens.txt", 9384, "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"),
-            new Part("joiner.int8.onnx", 1739080, "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428"),
-            new Part("decoder.int8.onnx", 7257753, "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41"),
-            new Part("encoder.int8.onnx", 652282309, "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b"));
+            new Part("tokens.txt", 8952, "dc0b4584ab2e4ddbf888425c076c61b736e7356a015250db7d307e6f1a8188ff"),
+            new Part("joiner.int8.onnx", 1735860, "869f43f7d24595c55581ad3bf249a935fb8a71389fbdaa7504b9f46f93140f8a"),
+            new Part("decoder.int8.onnx", 7257753, "a5e223392c90e75f8144cdb5eb95af7625db389e39edef2bd1a9c872b3298fe6"),
+            new Part("encoder.int8.onnx", 654040552, "6716910b7a0833997fec7a410494c995d70124001a0e9b66d6370d6aced577e0"));
 
     private ModelFile() {}
 
